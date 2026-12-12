@@ -40,6 +40,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-      # Added once the Next.js app and Dockerfile exist (milestone 1, steps 1 and 3):
-      # - run: pnpm build
+      - run: pnpm build
+
+      # Added once the Dockerfile exists:
       # - run: docker build .

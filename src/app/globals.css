@@ -1,0 +1,19 @@
+/* Tailwind v4: one import pulls in the base styles and every utility class. */
+@import "tailwindcss";
+
+/* Custom colors become utilities too: bg-night, bg-night-glow, etc. */
+@theme {
+  --color-night: #13112b; /* deep blue-violet page background */
+  --color-night-glow: #2a2160; /* lighter violet for the soft glow at the top */
+}
+
+body {
+  @apply bg-night text-zinc-100 antialiased;
+  /* A faint violet glow behind the header, fading into the base color. */
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    var(--color-night-glow),
+    transparent
+  );
+  background-repeat: no-repeat;
+}
