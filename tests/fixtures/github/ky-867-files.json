@@ -1,0 +1,26 @@
+[
+  {
+    "sha": "aa046c408ef96653139a749dfc39a35780200b76",
+    "filename": "source/utils/merge.ts",
+    "status": "modified",
+    "additions": 14,
+    "deletions": 2,
+    "changes": 16,
+    "blob_url": "https://github.com/sindresorhus/ky/blob/61b90ed1cab2756b095facc5b3c7ccac9bc5f487/source%2Futils%2Fmerge.ts",
+    "raw_url": "https://github.com/sindresorhus/ky/raw/61b90ed1cab2756b095facc5b3c7ccac9bc5f487/source%2Futils%2Fmerge.ts",
+    "contents_url": "https://api.github.com/repos/sindresorhus/ky/contents/source%2Futils%2Fmerge.ts?ref=61b90ed1cab2756b095facc5b3c7ccac9bc5f487",
+    "patch": "@@ -204,7 +204,7 @@ const appendSearchParameters = (target: any, source: any): URLSearchParams => {\n };\n \n // TODO: Make this strongly-typed (no `any`).\n-export const deepMerge = <T>(...sources: Array<Partial<T> | undefined>): T => {\n+const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | undefined>): T => {\n \tlet returnValue: any = {};\n \tlet headers: KyHeadersInit = {};\n \tlet hooks = {};\n@@ -264,8 +264,17 @@ export const deepMerge = <T>(...sources: Array<Partial<T> | undefined>): T => {\n \t\t\t\t\tcontinue;\n \t\t\t\t}\n \n+\t\t\t\t// `retry` accepts a number as shorthand for `{limit: number}`. Expand it before\n+\t\t\t\t// merging so extending a numeric `retry` with an object keeps the limit instead\n+\t\t\t\t// of dropping it (e.g. `ky.create({retry: 3}).extend({retry: {methods: ['get']}})`).\n+\t\t\t\t// Scoped to the root options level so it never rewrites nested user data that\n+\t\t\t\t// happens to contain a `retry` key (e.g. a `json` request body).\n+\t\t\t\tif (isRoot && key === 'retry' && isObject(value) && !isReplace && typeof returnValue[key] === 'number') {\n+\t\t\t\t\treturnValue = {...returnValue, [key]: {limit: returnValue[key]}};\n+\t\t\t\t}\n+\n \t\t\t\tif (isObject(value) && !isReplace && key in returnValue) {\n-\t\t\t\t\tvalue = deepMerge(returnValue[key], value);\n+\t\t\t\t\tvalue = deepMergeInternal(false, returnValue[key], value);\n \t\t\t\t}\n \n \t\t\t\treturnValue = {...returnValue, [key]: value};\n@@ -310,3 +319,6 @@ export const deepMerge = <T>(...sources: Array<Partial<T> | undefined>): T => {\n \n \treturn returnValue;\n };\n+\n+export const deepMerge = <T>(...sources: Array<Partial<T> | undefined>): T =>\n+\tdeepMergeInternal<T>(true, ...sources);"
+  },
+  {
+    "sha": "0de36d716bf738a323a2ace3fcf3ff3c6b390d83",
+    "filename": "test/retry.ts",
+    "status": "modified",
+    "additions": 33,
+    "deletions": 0,
+    "changes": 33,
+    "blob_url": "https://github.com/sindresorhus/ky/blob/61b90ed1cab2756b095facc5b3c7ccac9bc5f487/test%2Fretry.ts",
+    "raw_url": "https://github.com/sindresorhus/ky/raw/61b90ed1cab2756b095facc5b3c7ccac9bc5f487/test%2Fretry.ts",
+    "contents_url": "https://api.github.com/repos/sindresorhus/ky/contents/test%2Fretry.ts?ref=61b90ed1cab2756b095facc5b3c7ccac9bc5f487",
+    "patch": "@@ -433,6 +433,39 @@ test('retry - can provide retry as number', async t => {\n \tt.is(requestCount, 5);\n });\n \n+test('retry - extending a numeric `retry` with an object keeps the limit', async t => {\n+\tlet requestCount = 0;\n+\n+\tconst server = await createHttpTestServer(t);\n+\tserver.get('/', async (_request, response) => {\n+\t\trequestCount++;\n+\t\tresponse.sendStatus(408);\n+\t});\n+\n+\t// `retry: 3` is shorthand for `{limit: 3}`. Extending it with an object\n+\t// should preserve that limit instead of falling back to the default.\n+\tconst extended = ky.create({retry: 3}).extend({retry: {methods: ['get']}});\n+\n+\tawait t.throwsAsync(extended(server.url).text(), {\n+\t\tmessage: /Request Timeout/,\n+\t});\n+\tt.is(requestCount, 4);\n+});\n+\n+test('retry - shorthand expansion does not rewrite nested user data with a `retry` key', async t => {\n+\tconst server = await createHttpTestServer(t);\n+\tserver.post('/', (request, response) => {\n+\t\tresponse.json({body: request.body});\n+\t});\n+\n+\t// A `retry` key inside the `json` body is user data, not the `retry` option,\n+\t// so the number-to-`{limit}` shorthand must not touch it.\n+\tconst client = ky.create({json: {retry: 3}}).extend({json: {retry: {foo: 'bar'}}});\n+\n+\tconst {body} = await client.post(server.url).json<{body: {retry: unknown}}>();\n+\tt.deepEqual(body.retry, {foo: 'bar'});\n+});\n+\n test('doesn\\'t retry on 413 with empty statusCodes and methods', async t => {\n \tlet requestCount = 0;\n "
+  }
+]
