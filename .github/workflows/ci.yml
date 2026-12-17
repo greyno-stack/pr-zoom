@@ -42,5 +42,5 @@ jobs:
 
       - run: pnpm build
 
-      # Added once the Dockerfile exists:
-      # - run: docker build .
+      # Catches a broken Dockerfile before deploy. Builds the image but doesn't push it.
+      - run: docker build .
