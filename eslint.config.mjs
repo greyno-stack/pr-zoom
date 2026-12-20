@@ -4,7 +4,16 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ["node_modules/", ".next/", "coverage/", "notes/", "next-env.d.ts"] },
+  {
+    ignores: [
+      "node_modules/",
+      ".next/",
+      "coverage/",
+      "notes/",
+      "next-env.d.ts",
+      "src/generated/**",
+    ],
+  },
 
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -34,6 +34,9 @@ jobs:
       # so CI installs exactly what was tested locally.
       - run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm generate
+
       # Cheapest checks first, so simple mistakes fail fast.
       - run: pnpm format:check
       - run: pnpm lint

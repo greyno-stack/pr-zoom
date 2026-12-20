@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// One row per pull request: the last time we loaded it from GitHub.
+model PullRequestCache {
+  id        Int      @id @default(autoincrement())
+  owner     String
+  repo      String
+  number    Int
+  headSha   String
+  data      Json
+  fetchedAt DateTime @default(now())
+
+  @@unique([owner, repo, number])
+}
