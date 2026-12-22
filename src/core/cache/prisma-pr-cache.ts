@@ -37,9 +37,5 @@ export function createPrismaPrCache<T>(prisma: PrismaClient): PrCache<T> {
         update: values,
       });
     },
-
-    async touch(ref, fetchedAt) {
-      await prisma.pullRequestCache.update({ where: whereRef(ref), data: { fetchedAt } });
-    },
   };
 }
