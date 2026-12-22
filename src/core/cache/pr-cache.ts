@@ -17,6 +17,4 @@ export interface PrCache<T> {
   get(ref: PrRef): Promise<CacheEntry<T> | null>;
   /** Insert or replace the PR's entry. */
   save(ref: PrRef, entry: CacheEntry<T>): Promise<void>;
-  /** The head commit hasn't changed: only move fetchedAt forward. */
-  touch(ref: PrRef, fetchedAt: Date): Promise<void>;
 }

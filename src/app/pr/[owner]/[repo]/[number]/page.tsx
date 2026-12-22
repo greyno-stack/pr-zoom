@@ -5,6 +5,7 @@ import { GitHubError } from "@/core/fetch/errors";
 import { parsePrUrl } from "@/core/fetch/parse-url";
 import { github } from "@/pr/github-client";
 import { loadPr, type LoadedPr } from "@/pr/load-pr";
+import { prCache } from "@/pr/db";
 
 // The folder names in square brackets are URL parameters, like :owner in
 // Express. In Next.js 15+ `params` is a Promise, so the page awaits it.
@@ -22,7 +23,7 @@ export default async function PrPage({ params }: PrPageProps) {
 
   let pr: LoadedPr;
   try {
-    pr = await loadPr(github, parsed.pr);
+    pr = await loadPr(github, parsed.pr, { cache: prCache });
   } catch (error) {
     // Expected failures get a friendly message; anything else is a real bug
     // and goes to Next.js's error handling.

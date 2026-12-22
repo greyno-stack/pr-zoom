@@ -1,5 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { createPrismaPrCache } from "@/core/cache/prisma-pr-cache";
+import type { LoadedPr } from "./load-pr";
 
 /**
  * The app's one Prisma client. Server-side only, like github-client.ts.
@@ -19,3 +21,6 @@ function createPrismaClient(): PrismaClient {
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+
+/** The PR cache the app uses, stored in Postgres. */
+export const prCache = createPrismaPrCache<LoadedPr>(prisma);
